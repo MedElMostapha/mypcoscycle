@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Free irregular cycle and PCOS menstruation predictor. Calculates your next period, ovulation window, and cycle variability based on your actual cycle history — not a standard 28-day assumption.">
+  <meta name="keywords" content="PCOS, irregular period calculator, menstruation predictor, ovulation calculator, cycle variability, polycystic ovary syndrome">
+  <title>Irregular Cycle & PCOS Menstruation Predictor</title>
+
+  <style>
+    /* =========================================================
+       CSS RESET & CUSTOM PROPERTIES
+       ========================================================= */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Calming, medical-trust palette */
+      --teal:        #4a9e9e;
+      --teal-dark:   #3a7d7d;
+      --teal-light:  #e8f5f5;
+      --lavender:    #b8a9d4;
+      --lavender-bg: #f3f0fa;
+      --sage:        #8fb89a;
+      --sage-bg:     #eef5f0;
+      --coral:       #e08d7a;
+      --coral-bg:    #fdf0ed;
+
+      --text:        #2d3436;
+      --text-light:  #636e72;
+      --bg:          #f8fafa;
+      --white:       #ffffff;
+      --border:      #dfe6e9;
+      --error:       #d63031;
+      --error-bg:    #ffeaea;
+
+      --radius:      12px;
+      --radius-sm:   8px;
+      --shadow:      0 2px 12px rgba(0, 0, 0, 0.06);
+      --shadow-lg:   0 4px 24px rgba(0, 0, 0, 0.10);
+      --transition:  0.3s ease;
+
+      --max-width:   680px;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* =========================================================
+       ADSENSE PLACEHOLDER STYLING
+       ========================================================= */
+    .adsense-placeholder {
+      background: #ecf0f1;
+      border: 2px dashed #bdc3c7;
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      text-align: center;
+      color: #95a5a6;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .adsense-placeholder span {
+      display: block;
+    }
+
+    /* =========================================================
+       LAYOUT
+       ========================================================= */
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: var(--white);
+      padding: 2rem 1rem 1.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      line-height: 1.3;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================
+       HEADER AD
+       ========================================================= */
+    .ad-header {
+      padding: 0.75rem 1rem 0;
+    }
+
+    /* =========================================================
+       MAIN FORM CARD
+       ========================================================= */
+    main {
+      padding: 1.25rem 0 2rem;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--teal-dark);
+    }
+
+    /* =========================================================
+       FORM ELEMENTS
+       ========================================================= */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .form-group .hint {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      -webkit-appearance: none;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(74, 158, 158, 0.15);
+    }
+
+    .form-group input.input-error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(214, 48, 49, 0.10);
+    }
+
+    /* Dynamic cycle date entries */
+    .cycle-entries {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .cycle-entry {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cycle-entry .entry-label {
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      min-width: 5.5rem;
+    }
+
+    .cycle-entry input {
+      flex: 1;
+    }
+
+    .cycle-entry .remove-btn {
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+      border: none;
+      background: var(--coral-bg);
+      color: var(--coral);
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .cycle-entry .remove-btn:hover {
+      background: var(--coral);
+      color: var(--white);
+      transform: scale(1.1);
+    }
+
+    /* The first 2 entries cannot be removed */
+    .cycle-entry .remove-btn.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .add-cycle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-light);
+      border: 1.5px dashed var(--teal);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .add-cycle-btn:hover {
+      background: #d4eded;
+      transform: translateY(-1px);
+    }
+
+    .add-cycle-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Period duration */
+    .duration-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .duration-input-wrap input {
+      width: 5rem;
+      text-align: center;
+    }
+
+    .duration-input-wrap span {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      padding: 0.85rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+      margin-top: 0.5rem;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.92;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    /* =========================================================
+       ERROR MESSAGE
+       ========================================================= */
+    .error-banner {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid var(--error);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      display: none;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* =========================================================
+       IN-ARTICLE AD
+       ========================================================= */
+    .ad-in-article {
+      padding: 0 0 0;
+      margin-bottom: 1.25rem;
+    }
+
+    /* =========================================================
+       RESULTS SECTION
+       ========================================================= */
+    .results-section {
+      display: none;
+      animation: fadeSlide 0.45s ease;
+    }
+
+    .results-section.visible {
+      display: block;
+    }
+
+    /* Individual result cards */
+    .result-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.25rem 1rem;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--teal);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .result-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .result-card.ovulation {
+      border-left-color: var(--lavender);
+    }
+
+    .result-card.variability {
+      border-left-color: var(--sage);
+    }
+
+    .result-card .result-icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .result-card .result-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      margin-bottom: 0.2rem;
+    }
+
+    .result-card .result-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .result-card .result-detail {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin-top: 0.3rem;
+      line-height: 1.5;
+    }
+
+    /* Variability meter */
+    .variability-meter {
+      margin-top: 0.6rem;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .variability-meter .meter-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s ease;
+    }
+
+    .meter-low    { background: var(--sage);    }
+    .meter-medium { background: #f0c75e;        }
+    .meter-high   { background: var(--coral);   }
+
+    /* Cycle breakdown table */
+    .cycle-breakdown {
+      margin-top: 0.75rem;
+    }
+
+    .cycle-breakdown table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .cycle-breakdown th,
+    .cycle-breakdown td {
+      padding: 0.4rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cycle-breakdown th {
+      font-weight: 600;
+      color: var(--text-light);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cycle-breakdown td {
+      color: var(--text);
+    }
+
+    /* =========================================================
+       DISCLAIMER
+       ========================================================= */
+    .disclaimer {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      line-height: 1.6;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .disclaimer strong {
+      color: var(--text);
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-light);
+    }
+
+    footer a {
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================================================
+       SEO ARTICLE SECTION
+       ========================================================= */
+    .seo-article {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .seo-article h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin: 1.75rem 0 0.6rem;
+      line-height: 1.35;
+    }
+
+    .seo-article h2:first-child {
+      margin-top: 0;
+    }
+
+    .seo-article h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 1.5rem 0 0.5rem;
+      line-height: 1.4;
+    }
+
+    .seo-article p {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 0.85rem;
+    }
+
+    .seo-article ul,
+    .seo-article ol {
+      margin: 0.5rem 0 1rem 1.25rem;
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text);
+    }
+
+    .seo-article li {
+      margin-bottom: 0.5rem;
+    }
+
+    .seo-article strong {
+      color: var(--teal-dark);
+    }
+
+    .seo-article .article-ad {
+      margin: 1.5rem 0;
+    }
+
+    .seo-article .faq-item {
+      margin-bottom: 1.25rem;
+    }
+
+    .seo-article .faq-item h3 {
+      margin-top: 0;
+    }
+
+    @media (min-width: 480px) {
+      .seo-article {
+        padding: 2rem;
+      }
+
+      .seo-article h2 {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* =========================================================
+       ANIMATIONS
+       ========================================================= */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================================
+       RESPONSIVE — already mobile-first; enhance for wider screens
+       ========================================================= */
+    @media (min-width: 480px) {
+      header h1 {
+        font-size: 1.75rem;
+      }
+
+      .card {
+        padding: 1.75rem;
+      }
+
+      .result-card .result-value {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      header {
+        padding: 2.5rem 1rem 2rem;
+      }
+
+      header h1 {
+        font-size: 2rem;
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .results-grid .result-card.full-width {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ======================================================
+       HEADER
+       ====================================================== -->
+  <header>
+    <div class="container">
+      <h1>Irregular Cycle &amp; PCOS Period Predictor</h1>
+      <p>Personalized predictions based on your actual cycle history — not a standard 28-day assumption.</p>
+    </div>
+  </header>
+
+  <!-- ======================================================
+       ADSENSE — HEADER AD
+       ====================================================== -->
+  <section class="ad-header container" aria-label="Advertisement">
+    <div class="adsense-placeholder">
+      <span>Header Ad Space — Paste AdSense code here</span>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       MAIN CONTENT
+       ====================================================== -->
+  <main class="container">
+
+    <!-- INPUT FORM CARD -->
+    <section class="card" aria-labelledby="form-title">
+      <h2 class="card-title" id="form-title">Enter Your Cycle History</h2>
+
+      <!-- Error banner (hidden by default) -->
+      <div class="error-banner" id="errorBanner" role="alert" aria-live="polite"></div>
+
+      <form id="cycleForm" novalidate>
+
+        <!-- Cycle start dates -->
+        <div class="form-group">
+          <label>Period Start Dates</label>
+          <span class="hint">Enter the first day of your last 2–6 periods, most recent first.</span>
+          <div class="cycle-entries" id="cycleEntries">
+            <!-- JS will populate initial entries -->
+          </div>
+          <button type="button" class="add-cycle-btn" id="addCycleBtn" aria-label="Add another cycle date">
+            + Add Cycle
+          </button>
+        </div>
+
+        <!-- Average period duration -->
+        <div class="form-group">
+          <label for="periodDuration">Period Duration</label>
+          <span class="hint">How many days does your period typically last?</span>
+          <div class="duration-input-wrap">
+            <input type="number" id="periodDuration" min="1" max="15" value="5" inputmode="numeric" aria-describedby="durationUnit">
+            <span id="durationUnit">days</span>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Predict My Next Period</button>
+      </form>
+    </section>
+
+    <!-- ======================================================
+         ADSENSE — IN-ARTICLE AD
+         ====================================================== -->
+    <section class="ad-in-article" aria-label="Advertisement">
+      <div class="adsense-placeholder">
+        <span>In-Article Ad Space — Paste AdSense code here</span>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         RESULTS
+         ====================================================== -->
+    <section class="results-section" id="resultsSection" aria-labelledby="results-heading">
+      <h2 class="card-title" id="results-heading" style="margin-bottom:0.75rem;">Your Predictions</h2>
+
+      <div class="results-grid">
+
+        <!-- Next Period Card -->
+        <div class="result-card" id="nextPeriodCard">
+          <div class="result-icon" aria-hidden="true">&#128197;</div>
+          <div class="result-label">Next Expected Period</div>
+          <div class="result-value" id="nextPeriodDate">—</div>
+          <div class="result-detail" id="nextPeriodDetail"></div>
+        </div>
+
+        <!-- Ovulation Window Card -->
+        <div class="result-card ovulation" id="ovulationCard">
+          <div class="result-icon" aria-hidden="true">&#127793;</div>
+          <div class="result-label">Estimated Ovulation Window</div>
+          <div class="result-value" id="ovulationDate">—</div>
+          <div class="result-detail" id="ovulationDetail"></div>
+        </div>
+
+        <!-- Cycle Variability Card (full width on desktop) -->
+        <div class="result-card variability full-width" id="variabilityCard">
+          <div class="result-icon" aria-hidden="true">&#128200;</div>
+          <div class="result-label">Cycle Variability Score</div>
+          <div class="result-value" id="variabilityScore">—</div>
+          <div class="variability-meter">
+            <div class="meter-fill" id="variabilityMeter" style="width:0%"></div>
+          </div>
+          <div class="result-detail" id="variabilityDetail"></div>
+
+          <!-- Cycle breakdown -->
+          <div class="cycle-breakdown" id="cycleBreakdown"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================
+         SEO ARTICLE
+         ====================================================== -->
+    <article class="seo-article" aria-labelledby="article-heading">
+
+      <h2 id="article-heading">Irregular Period &amp; PCOS Cycle Calculator: Finally Estimate Your Menstruation</h2>
+
+      <p>It is incredibly frustrating to use a period tracking app that insists your cycle is exactly 28 days long, especially when your reality is 35, 42, or even 50 days. If you have <strong>Polycystic Ovary Syndrome (PCOS)</strong> or naturally irregular cycles, standard calculators simply do not work for you.</p>
+
+      <p>That is why we created this <strong>Irregular Cycle &amp; PCOS Menstruation Predictor</strong>. Instead of forcing your body into a generic mold, this tool uses a rolling average of your actual historical data to give you a realistic estimate of your next period and ovulation window.</p>
+
+      <!-- In-Article Ad #1 -->
+      <div class="article-ad" aria-label="Advertisement">
+        <div class="adsense-placeholder">
+          <span>In-Article Ad Space — Paste AdSense code here</span>
+        </div>
+      </div>
+
+      <h2>Why Standard Period Apps Fail Women with PCOS</h2>
+
+      <p>Most menstrual calculators on the web use a basic formula: they take the first day of your last period and simply add 28 days.</p>
+
+      <p>For women with <strong>PCOS (Polycystic Ovary Syndrome)</strong> or hormonal imbalances, this is practically useless. PCOS often causes <strong>irregular ovulation</strong> or <strong>anovulatory cycles</strong> (cycles where no egg is released). Because the follicular phase (the first half of your cycle) can fluctuate wildly, your period might arrive on day 30 one month and day 45 the next. Standard apps don't adapt to this high variability, leaving you guessing and stressed.</p>
+
+      <h2>How Our Prediction Algorithm Works</h2>
+
+      <p>To give you a better estimate, our calculator doesn't guess based on global averages. Instead, it looks at <strong>your personal data</strong>.</p>
+
+      <p>By inputting the dates of your last 3 to 6 periods, the algorithm calculates your <strong>average cycle length</strong>. It then uses this personalized baseline to predict your next expected period. For the estimated ovulation window, it subtracts 14 days from your expected next period (since the <strong>luteal phase</strong>&mdash;the second half of the cycle&mdash;is generally a consistent 14 days for most women, even if the cycle is long).</p>
+
+      <h2>Step-by-Step: How to Calculate Your Cycle Length Manually</h2>
+
+      <p>If you want to understand the math behind the tool or track your cycle on paper, here is the exact method to calculate your cycle length:</p>
+
+      <ol>
+        <li><strong>Note "Day 1".</strong> Day 1 of your menstrual cycle is the first day of full, red bleeding (spotting beforehand does not count).</li>
+        <li><strong>Count the days.</strong> Count every single day from Day 1 up to (and including) the day before your next period starts. This total number is your cycle length for that month.</li>
+        <li><strong>Find your average.</strong> Because irregular cycles fluctuate, one month is not enough data. Write down the lengths of your last three cycles (e.g., 34 days, 41 days, and 36 days). Add them together (111) and divide by the number of cycles (3). Your average cycle length is <strong>37 days</strong>.</li>
+      </ol>
+
+      <!-- In-Article Ad #2 -->
+      <div class="article-ad" aria-label="Advertisement">
+        <div class="adsense-placeholder">
+          <span>In-Article Ad Space — Paste AdSense code here</span>
+        </div>
+      </div>
+
+      <h2>Irregular Cycles: When Should You See a Doctor?</h2>
+
+      <p>While variations in cycle length can be completely normal, highly irregular periods can sometimes be a sign of underlying health issues like <strong>thyroid disorders</strong>, <strong>high prolactin levels</strong>, or <strong>PCOS</strong>.</p>
+
+      <p>You should consider consulting a healthcare professional or gynecologist if you experience:</p>
+
+      <ul>
+        <li>Cycles that are consistently <strong>longer than 35 to 38 days</strong>.</li>
+        <li>Periods that suddenly stop for more than <strong>90 days</strong> (amenorrhea).</li>
+        <li><strong>Severe pelvic pain</strong> or heavy bleeding that soaks through a pad/tampon every hour.</li>
+        <li>Bleeding or <strong>spotting between periods</strong>.</li>
+      </ul>
+
+      <p><strong>Tip:</strong> If you are tracking your cycles to speak with a doctor, print out the results from our calculator to show them your exact cycle history.</p>
+
+      <h2>Frequently Asked Questions (FAQ)</h2>
+
+      <div class="faq-item">
+        <h3>Can I get pregnant with irregular periods?</h3>
+        <p>Yes. Having irregular periods does not mean you cannot get pregnant, but it does make predicting your fertile window much harder. Because ovulation doesn't happen on a predictable day, timing intercourse requires more effort. Tracking your <strong>basal body temperature (BBT)</strong> or using <strong>ovulation predictor kits (OPKs)</strong> alongside our calculator can significantly help.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>What is the longest normal menstrual cycle?</h3>
+        <p>A "normal" menstrual cycle is typically between <strong>21 and 35 days</strong>. If your cycle frequently extends beyond 35 days, it falls into a clinical category called <strong>oligomenorrhea</strong> (infrequent periods). While there is no absolute "maximum," cycles lasting longer than 45 days regularly should be evaluated by a doctor.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>Does stress cause irregular periods?</h3>
+        <p>Absolutely. High levels of stress increase <strong>cortisol production</strong>, which can suppress the hormones responsible for triggering ovulation. If you do not ovulate, your period will be delayed.</p>
+      </div>
+
+    </article>
+
+    <!-- ======================================================
+         MEDICAL DISCLAIMER
+         ====================================================== -->
+    <aside class="disclaimer" aria-label="Medical disclaimer">
+      <strong>Medical Disclaimer:</strong> This calculator and the information provided on this page
+      are for educational and informational purposes only. The predictions are mathematical estimates
+      based on user input. This tool is not a substitute for professional medical advice, diagnosis,
+      or treatment. Always seek the advice of your physician or a qualified health provider with any
+      questions you may have regarding a medical condition.
+    </aside>
+
+  </main>
+
+  <!-- ======================================================
+       ADSENSE — FOOTER AD
+       ====================================================== -->
+  <section class="container" aria-label="Advertisement" style="padding-bottom:0.75rem;">
+    <div class="adsense-placeholder">
+      <span>Footer Ad Space — Paste AdSense code here</span>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Irregular Cycle Predictor. Built with care.</p>
+      <p><a href="privacy-policy.html">Privacy Policy</a></p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT — CORE LOGIC
+       ========================================================= -->
+  <script>
+    (() => {
+      "use strict";
+
+      /* -------------------------------------------------------
+         DOM REFERENCES
+         ------------------------------------------------------- */
+      const form            = document.getElementById("cycleForm");
+      const cycleEntries    = document.getElementById("cycleEntries");
+      const addCycleBtn     = document.getElementById("addCycleBtn");
+      const errorBanner     = document.getElementById("errorBanner");
+      const resultsSection  = document.getElementById("resultsSection");
+      const periodDuration  = document.getElementById("periodDuration");
+
+      // Result elements
+      const nextPeriodDate    = document.getElementById("nextPeriodDate");
+      const nextPeriodDetail  = document.getElementById("nextPeriodDetail");
+      const ovulationDate     = document.getElementById("ovulationDate");
+      const ovulationDetail   = document.getElementById("ovulationDetail");
+      const variabilityScore  = document.getElementById("variabilityScore");
+      const variabilityMeter  = document.getElementById("variabilityMeter");
+      const variabilityDetail = document.getElementById("variabilityDetail");
+      const cycleBreakdown    = document.getElementById("cycleBreakdown");
+
+      const MIN_ENTRIES = 2;
+      const MAX_ENTRIES = 6;
+      let entryCount    = 0;
+
+      /* -------------------------------------------------------
+         HELPERS
+         ------------------------------------------------------- */
+
+      /** Format a Date to a readable string like "Mon, 14 Apr 2026" */
+      function formatDate(date) {
+        return date.toLocaleDateString("en-GB", {
+          weekday: "short",
+          day:     "numeric",
+          month:   "short",
+          year:    "numeric",
+        });
+      }
+
+      /** Get today at midnight (no time component) */
+      function today() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      /** Difference in whole days between two dates */
+      function diffDays(a, b) {
+        return Math.round((a - b) / (1000 * 60 * 60 * 24));
+      }
+
+      /** Show error message */
+      function showError(msg) {
+        errorBanner.textContent = msg;
+        errorBanner.classList.add("visible");
+      }
+
+      /** Hide error message */
+      function hideError() {
+        errorBanner.textContent = "";
+        errorBanner.classList.remove("visible");
+      }
+
+      /* -------------------------------------------------------
+         DYNAMIC CYCLE DATE ENTRIES
+         ------------------------------------------------------- */
+
+      /** Create a single cycle entry row */
+      function createEntry(index) {
+        entryCount++;
+        const row = document.createElement("div");
+        row.className = "cycle-entry";
+        row.dataset.index = index;
+
+        const label = document.createElement("span");
+        label.className = "entry-label";
+        label.textContent = ordinalLabel(index);
+
+        const input = document.createElement("input");
+        input.type = "date";
+        input.name = `cycle_${index}`;
+        input.required = index < MIN_ENTRIES;
+        input.setAttribute("aria-label", `${ordinalLabel(index)} period start date`);
+        // Prevent selecting future dates
+        input.max = new Date().toISOString().split("T")[0];
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = `remove-btn${index < MIN_ENTRIES ? " hidden" : ""}`;
+        removeBtn.innerHTML = "&times;";
+        removeBtn.setAttribute("aria-label", "Remove this date");
+        removeBtn.addEventListener("click", () => {
+          row.remove();
+          entryCount--;
+          renumberEntries();
+          updateAddButton();
+        });
+
+        row.append(label, input, removeBtn);
+        return row;
+      }
+
+      /** Ordinal label for entries: "Period 1", "Period 2", etc. */
+      function ordinalLabel(i) {
+        return `Period ${i + 1}`;
+      }
+
+      /** Re-number labels after a removal */
+      function renumberEntries() {
+        const rows = cycleEntries.querySelectorAll(".cycle-entry");
+        rows.forEach((row, i) => {
+          row.dataset.index = i;
+          row.querySelector(".entry-label").textContent = ordinalLabel(i);
+          row.querySelector("input").name = `cycle_${i}`;
+          row.querySelector("input").setAttribute("aria-label", `${ordinalLabel(i)} period start date`);
+          const btn = row.querySelector(".remove-btn");
+          if (i < MIN_ENTRIES) {
+            btn.classList.add("hidden");
+          } else {
+            btn.classList.remove("hidden");
+          }
+        });
+      }
+
+      /** Enable/disable "Add Cycle" button */
+      function updateAddButton() {
+        addCycleBtn.disabled = entryCount >= MAX_ENTRIES;
+      }
+
+      // Initialize with 3 entries (minimum useful amount)
+      for (let i = 0; i < 3; i++) {
+        cycleEntries.appendChild(createEntry(i));
+      }
+      updateAddButton();
+
+      addCycleBtn.addEventListener("click", () => {
+        if (entryCount >= MAX_ENTRIES) return;
+        const newIndex = cycleEntries.querySelectorAll(".cycle-entry").length;
+        cycleEntries.appendChild(createEntry(newIndex));
+        updateAddButton();
+        // Focus the new input
+        cycleEntries.querySelector(`.cycle-entry:last-child input`).focus();
+      });
+
+      /* -------------------------------------------------------
+         FORM SUBMISSION & PREDICTION LOGIC
+         ------------------------------------------------------- */
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        hideError();
+        resultsSection.classList.remove("visible");
+
+        // 1. Collect and validate dates
+        const inputs = cycleEntries.querySelectorAll("input[type='date']");
+        const dates  = [];
+        const todayDate = today();
+
+        // Clear previous input errors
+        inputs.forEach((inp) => inp.classList.remove("input-error"));
+
+        for (const inp of inputs) {
+          if (!inp.value) continue; // skip empty optional fields
+          const d = new Date(inp.value + "T00:00:00"); // local time
+
+          if (isNaN(d.getTime())) {
+            inp.classList.add("input-error");
+            showError("One of the dates entered is invalid. Please check your inputs.");
+            return;
+          }
+
+          if (d > todayDate) {
+            inp.classList.add("input-error");
+            showError("Dates cannot be in the future. Please enter past period start dates.");
+            return;
+          }
+
+          dates.push(d);
+        }
+
+        if (dates.length < MIN_ENTRIES) {
+          showError(`Please enter at least ${MIN_ENTRIES} period start dates to calculate an interval.`);
+          return;
+        }
+
+        // 2. Validate period duration
+        const duration = parseInt(periodDuration.value, 10);
+        if (isNaN(duration) || duration < 1 || duration > 15) {
+          periodDuration.classList.add("input-error");
+          showError("Period duration must be between 1 and 15 days.");
+          return;
+        }
+        periodDuration.classList.remove("input-error");
+
+        // 3. Sort dates chronologically (oldest first)
+        dates.sort((a, b) => a - b);
+
+        // Check for duplicate dates
+        for (let i = 1; i < dates.length; i++) {
+          if (diffDays(dates[i], dates[i - 1]) === 0) {
+            showError("Two of the dates you entered are the same. Each entry should be a different period.");
+            return;
+          }
+        }
+
+        // 4. Calculate cycle lengths (intervals between consecutive dates)
+        const cycleLengths = [];
+        for (let i = 1; i < dates.length; i++) {
+          const gap = diffDays(dates[i], dates[i - 1]);
+          if (gap < 10) {
+            showError(`The gap between ${formatDate(dates[i - 1])} and ${formatDate(dates[i])} is only ${gap} days, which is too short to be separate cycles. Please check your dates.`);
+            return;
+          }
+          cycleLengths.push(gap);
+        }
+
+        // 5. Compute average cycle length
+        const avgCycle = cycleLengths.reduce((sum, v) => sum + v, 0) / cycleLengths.length;
+
+        // 6. Predict next period: most recent date + average cycle length
+        const mostRecent   = dates[dates.length - 1];
+        const nextPeriod   = new Date(mostRecent);
+        nextPeriod.setDate(nextPeriod.getDate() + Math.round(avgCycle));
+
+        // 7. Estimate ovulation: ~14 days before predicted next period
+        const ovulationDay = new Date(nextPeriod);
+        ovulationDay.setDate(ovulationDay.getDate() - 14);
+        // Ovulation window: ±2 days around the estimated day
+        const ovulationStart = new Date(ovulationDay);
+        ovulationStart.setDate(ovulationStart.getDate() - 2);
+        const ovulationEnd = new Date(ovulationDay);
+        ovulationEnd.setDate(ovulationEnd.getDate() + 2);
+
+        // 8. Cycle variability score (standard deviation of cycle lengths)
+        const mean = avgCycle;
+        const variance = cycleLengths.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / cycleLengths.length;
+        const stdDev = Math.sqrt(variance);
+
+        // Classify variability
+        let variabilityLabel, variabilityClass, meterPercent;
+        if (stdDev <= 2) {
+          variabilityLabel = "Low — your cycles are fairly regular";
+          variabilityClass = "meter-low";
+          meterPercent     = Math.max(10, (stdDev / 2) * 33);
+        } else if (stdDev <= 7) {
+          variabilityLabel = "Moderate — some irregularity detected";
+          variabilityClass = "meter-medium";
+          meterPercent     = 33 + ((stdDev - 2) / 5) * 34;
+        } else {
+          variabilityLabel = "High — significant irregularity";
+          variabilityClass = "meter-high";
+          meterPercent     = Math.min(100, 67 + ((stdDev - 7) / 10) * 33);
+        }
+
+        // 9. Render results
+        // -- Next period
+        nextPeriodDate.textContent   = formatDate(nextPeriod);
+        const daysUntil = diffDays(nextPeriod, todayDate);
+        if (daysUntil > 0) {
+          nextPeriodDetail.textContent = `In approximately ${daysUntil} day${daysUntil !== 1 ? "s" : ""} (avg. cycle: ${Math.round(avgCycle)} days). Period may last ~${duration} day${duration !== 1 ? "s" : ""}.`;
+        } else if (daysUntil === 0) {
+          nextPeriodDetail.textContent = `Your period may start today (avg. cycle: ${Math.round(avgCycle)} days).`;
+        } else {
+          nextPeriodDetail.textContent = `This date has already passed (${Math.abs(daysUntil)} days ago). Your period may have already started or your cycle may be longer than average. Consider entering more recent dates.`;
+        }
+
+        // -- Ovulation
+        ovulationDate.textContent   = `${formatDate(ovulationStart)} – ${formatDate(ovulationEnd)}`;
+        ovulationDetail.textContent = `Estimated ovulation day: ${formatDate(ovulationDay)} (14 days before predicted period). This is an estimate — actual ovulation can vary.`;
+
+        // -- Variability
+        variabilityScore.textContent  = `${stdDev.toFixed(1)} days`;
+        variabilityDetail.textContent = variabilityLabel;
+        variabilityMeter.className    = `meter-fill ${variabilityClass}`;
+        // Animate after a tiny delay so CSS transition fires
+        variabilityMeter.style.width = "0%";
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            variabilityMeter.style.width = `${meterPercent}%`;
+          });
+        });
+
+        // -- Cycle breakdown table
+        let tableHTML = `<table>
+          <thead><tr><th>From</th><th>To</th><th>Days</th></tr></thead><tbody>`;
+        for (let i = 0; i < cycleLengths.length; i++) {
+          tableHTML += `<tr>
+            <td>${formatDate(dates[i])}</td>
+            <td>${formatDate(dates[i + 1])}</td>
+            <td>${cycleLengths[i]}</td>
+          </tr>`;
+        }
+        tableHTML += `<tr style="font-weight:600;border-top:2px solid var(--border)">
+          <td colspan="2">Average</td>
+          <td>${Math.round(avgCycle)} days</td>
+        </tr></tbody></table>`;
+        cycleBreakdown.innerHTML = tableHTML;
+
+        // Show results with smooth scroll
+        resultsSection.classList.add("visible");
+        resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    })();
+  </script>
+
+</body>
+</html>
